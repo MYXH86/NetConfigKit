@@ -1,0 +1,93 @@
+! 生成时间: {{ '%Y-%m-%d %H:%M:%S' | strftime }}
+! 设备类型: 交换机
+! 品牌: Ruijie
+! 配置类型: VLAN配置
+
+! 进入配置模式
+Ruijie> enable
+Ruijie# configure terminal
+
+{% if vlans %}
+! 创建VLAN
+{% for vlan in vlans %}
+Ruijie(config)# vlan {{ vlan.vlan_id }}
+Ruijie(config-vlan)# name {{ vlan.vlan_name }}
+Ruijie(config-vlan)# exit
+{% endfor %}
+{% endif %}
+
+{% if interface_configs %}
+! 配置物理接口
+{% for config in interface_configs %}
+Ruijie(config)# interface {{ config.interface.strip() }}
+Ruijie(config-if)# switchport mode {{ config.mode.lower() }}
+{% if config.mode == 'Access' %}
+{% if config.vlan %}
+Ruijie(config-if)# switchport access vlan {{ config.vlan }}
+{% endif %}
+{% elif config.mode == 'Trunk' %}
+Ruijie(config-if)# switchport trunk allowed vlan all
+{% elif config.mode == 'Hybrid' %}
+Ruijie(config-if)# switchport trunk allowed vlan all
+{% endif %}
+Ruijie(config-if)# no shutdown
+Ruijie(config-if)# exit
+{% endfor %}
+{% endif %}
+
+{% if vlan_interfaces %}
+! 配置VLAN接口（SVI）
+{% for config in vlan_interfaces %}
+Ruijie(config)# interface {{ config.interface.strip() }}
+Ruijie(config-if)# ip address {{ config.ip }} {{ config.mask }}
+! 启用DHCP中继（如果DHCP服务器不在同一网段）
+! Ruijie(config-if)# ip helper-address 192.168.100.100
+Ruijie(config-if)# no shutdown
+Ruijie(config-if)# exit
+{% endfor %}
+{% endif %}
+
+{% if dhcp_configs %}
+! 启用全局DHCP
+Ruijie(config)# service dhcp
+
+! 创建DHCP池
+{% for dhcp in dhcp_configs %}
+Ruijie(config)# ip dhcp pool {{ dhcp.pool_name }}
+Ruijie(dhcp-config)# network {{ dhcp.network }} {{ dhcp.mask }}
+Ruijie(dhcp-config)# default-router {{ dhcp.gateway }}
+{% if dhcp.dns_servers %}
+Ruijie(dhcp-config)# dns-server {{ dhcp.dns_servers }}
+{% endif %}
+Ruijie(dhcp-config)# lease {{ dhcp.lease_days }} 0 0
+Ruijie(dhcp-config)# exit
+{% endfor %}
+
+! 静态IP预留配置
+{% if static_ip_reservations %}
+{% for reservation in static_ip_reservations %}
+{% if reservation.start_ip == reservation.end_ip %}
+! 单一IP预留
+Ruijie(config)# ip dhcp host {{ reservation.mac_address }} {{ reservation.start_ip }}
+{% else %}
+! IP段预留 - Ruijie设备不直接支持IP段预留，需逐个配置
+{% set start_parts = reservation.start_ip.split('.') %}
+{% set end_parts = reservation.end_ip.split('.') %}
+{% if start_parts | length == 4 and end_parts | length == 4 %}
+{% set start = start_parts | map('int') | list %}
+{% set end = end_parts | map('int') | list %}
+{% if start[0] == end[0] and start[1] == end[1] and start[2] == end[2] %}
+{% for i in range(start[3], end[3] + 1) %}
+{% set ip = "{0}.{1}.{2}.{3}".format(start[0], start[1], start[2], i) %}
+Ruijie(config)# ip dhcp host {{ reservation.mac_address }} {{ ip }}
+{% endfor %}
+{% endif %}
+{% endif %}
+{% endif %}
+{% endfor %}
+{% endif %}
+{% endif %}
+
+! 保存配置
+Ruijie(config)# exit
+Ruijie# write memory

@@ -1,0 +1,38 @@
+! 生成时间: {{ '%Y-%m-%d %H:%M:%S' | strftime }}
+! 设备类型: 交换机
+! 品牌: Ruijie
+! 配置类型: DHCP配置
+
+! 进入配置模式
+Ruijie> enable
+Ruijie# configure terminal
+
+! 启用DHCP服务
+Ruijie(config)# service dhcp
+
+{% if dhcp_configs %}
+! 创建DHCP地址池
+{% for dhcp in dhcp_configs %}
+Ruijie(config)# ip dhcp pool {{ dhcp.pool_name }}
+Ruijie(dhcp-config)# network {{ dhcp.network }} {{ dhcp.mask }}
+Ruijie(dhcp-config)# default-router {{ dhcp.gateway }}
+{% if dhcp.dns and dhcp.dns.strip() %}
+Ruijie(dhcp-config)# dns-server {{ dhcp.dns }}
+{% else %}
+Ruijie(dhcp-config)# dns-server 8.8.8.8 8.8.4.4
+{% endif %}
+{% if dhcp.lease %}
+Ruijie(dhcp-config)# lease {{ dhcp.lease }}
+{% else %}
+Ruijie(dhcp-config)# lease 7
+{% endif %}
+Ruijie(dhcp-config)# exit
+{% if dhcp.exclude and dhcp.exclude.strip() %}
+Ruijie(config)# ip dhcp excluded-address {{ dhcp.exclude }}
+{% endif %}
+{% endfor %}
+{% endif %}
+
+! 保存配置
+Ruijie(config)# exit
+Ruijie# write memory

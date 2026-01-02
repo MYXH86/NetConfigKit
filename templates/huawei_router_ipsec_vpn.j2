@@ -1,0 +1,51 @@
+# 生成时间: {{ '%Y-%m-%d %H:%M:%S' | strftime }}
+# 设备类型: 路由器
+# 品牌: Huawei
+# 配置类型: IPsec VPN配置
+
+# 进入系统视图
+<{{ inventory_hostname }}> system-view
+
+# 配置安全提议
+[{{ inventory_hostname }}] ipsec proposal {{ vpn_name | default('prop1') }}
+[{{ inventory_hostname }}-ipsec-proposal-{{ vpn_name | default('prop1') }}] esp encryption-algorithm aes-256
+[{{ inventory_hostname }}-ipsec-proposal-{{ vpn_name | default('prop1') }}] esp authentication-algorithm sha2-256
+[{{ inventory_hostname }}-ipsec-proposal-{{ vpn_name | default('prop1') }}] quit
+
+# 配置ACL
+[{{ inventory_hostname }}] acl 3000
+[{{ inventory_hostname }}-acl-adv-3000] rule permit ip source {{ local_subnet | default('192.168.0.0') }} {{ local_subnet | default('192.168.0.0') | regex_replace('(\d+\.\d+\.\d+\.\d+)/(\d+)', '\1 0.0.0.255') }} destination {{ remote_subnet | default('172.16.0.0') }} {{ remote_subnet | default('172.16.0.0') | regex_replace('(\d+\.\d+\.\d+\.\d+)/(\d+)', '\1 0.0.0.255') }}
+[{{ inventory_hostname }}-acl-adv-3000] quit
+
+# 配置IKE提议
+[{{ inventory_hostname }}] ike proposal 1
+[{{ inventory_hostname }}-ike-proposal-1] encryption-algorithm aes-256
+[{{ inventory_hostname }}-ike-proposal-1] dh group14
+[{{ inventory_hostname }}-ike-proposal-1] authentication-algorithm sha2-256
+[{{ inventory_hostname }}-ike-proposal-1] quit
+
+# 配置IKE对等体
+[{{ inventory_hostname }}] ike peer {{ vpn_name | default('peer1') }} v2
+[{{ inventory_hostname }}-ike-peer-{{ vpn_name | default('peer1') }}] pre-shared-key cipher {{ pre_shared_key | default('Huawei@123') }}
+[{{ inventory_hostname }}-ike-peer-{{ vpn_name | default('peer1') }}] ike-proposal 1
+[{{ inventory_hostname }}-ike-peer-{{ vpn_name | default('peer1') }}] local-id-type ip
+[{{ inventory_hostname }}-ike-peer-{{ vpn_name | default('peer1') }}] remote-address {{ remote_ip | default('202.100.2.2') }}
+[{{ inventory_hostname }}-ike-peer-{{ vpn_name | default('peer1') }}] quit
+
+# 配置安全策略
+[{{ inventory_hostname }}] ipsec policy-map {{ vpn_name | default('map1') }} 10 isakmp
+[{{ inventory_hostname }}-ipsec-policy-isakmp-{{ vpn_name | default('map1') }}-10] security acl 3000
+[{{ inventory_hostname }}-ipsec-policy-isakmp-{{ vpn_name | default('map1') }}-10] proposal {{ vpn_name | default('prop1') }}
+[{{ inventory_hostname }}-ipsec-policy-isakmp-{{ vpn_name | default('map1') }}-10] tunnel local {{ local_ip | default('202.100.1.2') }}
+[{{ inventory_hostname }}-ipsec-policy-isakmp-{{ vpn_name | default('map1') }}-10] tunnel remote {{ remote_ip | default('202.100.2.2') }}
+[{{ inventory_hostname }}-ipsec-policy-isakmp-{{ vpn_name | default('map1') }}-10] ike-peer {{ vpn_name | default('peer1') }}
+[{{ inventory_hostname }}-ipsec-policy-isakmp-{{ vpn_name | default('map1') }}-10] quit
+
+# 应用到接口
+[{{ inventory_hostname }}] interface GigabitEthernet0/0/0
+[{{ inventory_hostname }}-GigabitEthernet0/0/0] ipsec policy {{ vpn_name | default('map1') }}
+[{{ inventory_hostname }}-GigabitEthernet0/0/0] quit
+
+# 保存配置
+[{{ inventory_hostname }}] save
+[y/N]: y

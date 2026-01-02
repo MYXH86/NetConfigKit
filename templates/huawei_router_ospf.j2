@@ -1,0 +1,18 @@
+# 生成时间: {{ '%Y-%m-%d %H:%M:%S' | strftime }}
+# 设备类型: 路由器
+# 品牌: Huawei
+# 配置类型: OSPF动态路由
+
+# 进入系统视图
+<{{ inventory_hostname }}> system-view
+
+# 配置OSPF进程
+[{{ inventory_hostname }}] ospf {{ process_id }}
+[{{ inventory_hostname }}-ospf-{{ process_id }}] area {{ area }}
+[{{ inventory_hostname }}-ospf-{{ process_id }}-area-{{ area }}] network {{ network }} 0.0.0.255
+[{{ inventory_hostname }}-ospf-{{ process_id }}-area-{{ area }}] quit
+[{{ inventory_hostname }}-ospf-{{ process_id }}] quit
+
+# 保存配置
+[{{ inventory_hostname }}] save
+[y/N]: y

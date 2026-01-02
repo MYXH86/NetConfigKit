@@ -1,0 +1,20 @@
+# 生成时间: {{ '%Y-%m-%d %H:%M:%S' | strftime }}
+# 设备类型: 交换机
+# 品牌: Cisco
+# 配置类型: 生成树协议配置
+
+! 进入全局配置模式
+configure terminal
+
+{% if stp_enable %}
+! 启用生成树协议
+spanning-tree mode {{ stp_mode | lower }}
+spanning-tree vlan all
+{% else %}
+! 禁用生成树协议
+no spanning-tree vlan all
+{% endif %}
+
+! 保存配置
+end
+write memory

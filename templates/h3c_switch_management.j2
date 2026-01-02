@@ -1,0 +1,48 @@
+# 生成时间: {{ '%Y-%m-%d %H:%M:%S' | strftime }}
+# H3C交换机管理配置
+
+{% if management_vlan_id != 1 %}
+vlan {{ management_vlan_id }}
+ description Management
+{% endif %}
+
+interface Vlan-interface{{ management_vlan_id }}
+ ip address {{ management_ip }} {{ management_mask }}
+
+{% if username and password %}
+local-user {{ username }} class manage
+ password simple {{ password }}
+ authorization-attribute level 3
+ service-type telnet ssh
+{% endif %}
+
+{% if telnet_enable %}
+line vty 0 15
+{% if username and password %}
+ authentication-mode scheme
+{% else %}
+ authentication-mode none
+{% endif %}
+ protocol inbound telnet
+{% endif %}
+
+{% if ssh_enable %}
+ssh server enable
+ssh user {{ username }} service-type stelnet authentication-type password
+line vty 0 15
+{% if username and password %}
+ authentication-mode scheme
+{% else %}
+ authentication-mode none
+{% endif %}
+ protocol inbound ssh
+{% endif %}
+
+{% if web_enable %}
+# 启用Web管理
+ip http enable
+ip https enable
+{% endif %}
+
+# 保存配置
+save

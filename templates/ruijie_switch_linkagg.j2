@@ -1,0 +1,33 @@
+! 生成时间: {{ '%Y-%m-%d %H:%M:%S' | strftime }}
+! 设备类型: 交换机
+! 品牌: Ruijie
+! 配置类型: 链路聚合
+
+! 进入配置模式
+Ruijie> enable
+Ruijie# configure terminal
+
+{% for lag in lag_configs %}
+! 创建端口通道
+interface port-channel {{ lag.lag_id }}
+  description Link Aggregation Group {{ lag.lag_id }}
+  switchport mode trunk
+  no shutdown
+  exit
+
+{% if lag.interfaces %}
+! 配置成员接口加入端口通道
+{% for interface in lag.interfaces %}
+interface {{ interface.strip() }}
+  switchport mode trunk
+  channel-group {{ lag.lag_id }} mode active
+  no shutdown
+  exit
+{% endfor %}
+{% endif %}
+
+{% endfor %}
+
+! 保存配置
+Ruijie(config)# exit
+Ruijie# write memory

@@ -1,0 +1,50 @@
+# 生成时间: {{ '%Y-%m-%d %H:%M:%S' | strftime }}
+# 华为交换机管理配置
+
+{% if management_vlan_id != 1 %}
+vlan {{ management_vlan_id }}
+ description Management
+{% endif %}
+
+interface Vlanif{{ management_vlan_id }}
+ ip address {{ management_ip }} {{ management_mask }}
+
+{% if username and password %}
+aaa
+ local-user {{ username }} password irreversible-cipher {{ password }}
+ local-user {{ username }} privilege level 15
+ local-user {{ username }} service-type telnet ssh
+{% endif %}
+
+{% if telnet_enable %}
+user-interface vty 0 4
+{% if username and password %}
+ authentication-mode aaa
+{% else %}
+ authentication-mode none
+{% endif %}
+ protocol inbound telnet
+{% endif %}
+
+{% if ssh_enable %}
+stelnet server enable
+ssh user {{ username }} authentication-type password
+ssh user {{ username }} service-type stelnet
+ssh client first-time enable
+user-interface vty 0 4
+{% if username and password %}
+ authentication-mode aaa
+{% else %}
+ authentication-mode none
+{% endif %}
+ protocol inbound ssh
+{% endif %}
+
+{% if web_enable %}
+# 启用Web管理
+http server enable
+http secure-server enable
+{% endif %}
+
+# 保存配置
+save

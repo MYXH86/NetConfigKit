@@ -1,0 +1,36 @@
+# 生成时间: {{ '%Y-%m-%d %H:%M:%S' | strftime }}
+# 设备类型: 交换机
+# 品牌: H3C
+# 配置类型: DHCP配置
+
+# 进入系统视图
+<{{ inventory_hostname }}> system-view
+
+# 启用DHCP服务
+[{{ inventory_hostname }}] dhcp enable
+
+{% if dhcp_configs %}
+# 创建DHCP地址池
+{% for dhcp in dhcp_configs %}
+[{{ inventory_hostname }}] dhcp server ip-pool {{ dhcp.pool_name }}
+[{{ inventory_hostname }}-dhcp-pool-{{ dhcp.pool_name }}] network {{ dhcp.network }} mask {{ dhcp.mask }}
+[{{ inventory_hostname }}-dhcp-pool-{{ dhcp.pool_name }}] gateway-list {{ dhcp.gateway }}
+{% if dhcp.dns and dhcp.dns.strip() %}
+[{{ inventory_hostname }}-dhcp-pool-{{ dhcp.pool_name }}] dns-list {{ dhcp.dns }}
+{% else %}
+[{{ inventory_hostname }}-dhcp-pool-{{ dhcp.pool_name }}] dns-list 8.8.8.8 8.8.4.4
+{% endif %}
+{% if dhcp.lease %}
+[{{ inventory_hostname }}-dhcp-pool-{{ dhcp.pool_name }}] expired day {{ dhcp.lease }}
+{% else %}
+[{{ inventory_hostname }}-dhcp-pool-{{ dhcp.pool_name }}] expired day 7
+{% endif %}
+{% if dhcp.exclude and dhcp.exclude.strip() %}
+[{{ inventory_hostname }}] dhcp server forbidden-ip {{ dhcp.exclude }}
+{% endif %}
+[{{ inventory_hostname }}-dhcp-pool-{{ dhcp.pool_name }}] quit
+{% endfor %}
+{% endif %}
+
+# 保存配置
+[{{ inventory_hostname }}] save force

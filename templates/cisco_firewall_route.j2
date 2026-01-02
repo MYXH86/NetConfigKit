@@ -1,0 +1,22 @@
+! 生成时间: {{ '%Y-%m-%d %H:%M:%S' | strftime }}
+! 设备类型: 防火墙
+! 品牌: Cisco
+! 配置类型: 路由配置
+
+! 进入配置模式
+configure terminal
+
+! 配置静态路由
+{% if route_configs %}
+{% for route in route_configs %}
+ip route {{ route.dest }} {{ route.mask }} {{ route.next_hop }}
+{% endfor %}
+{% else %}
+{% if dest and mask and next_hop %}
+ip route {{ dest }} {{ mask }} {{ next_hop }}
+{% endif %}
+{% endif %}
+
+! 保存配置
+end
+write memory

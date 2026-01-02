@@ -1,0 +1,44 @@
+# 生成时间: {{ '%Y-%m-%d %H:%M:%S' | strftime }}
+# Cisco 交换机管理配置
+
+{% if management_vlan_id != 1 %}
+vlan {{ management_vlan_id }}
+ name Management
+{% endif %}
+
+interface Vlan{{ management_vlan_id }}
+ ip address {{ management_ip }} {{ management_mask }}
+ no shutdown
+
+{% if telnet_enable %}
+line vty 0 15
+{% if username and password %}
+ login local
+{% else %}
+ no login
+{% endif %}
+ transport input telnet
+{% endif %}
+
+{% if ssh_enable %}
+line vty 0 15
+{% if username and password %}
+ login local
+{% else %}
+ no login
+{% endif %}
+ transport input ssh
+{% endif %}
+
+{% if web_enable %}
+# 启用Web管理
+ip http server
+ip http authentication local
+{% endif %}
+
+{% if username and password %}
+username {{ username }} privilege 15 secret {{ password }}
+{% endif %}
+
+# 保存配置
+do write memory

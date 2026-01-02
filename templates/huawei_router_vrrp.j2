@@ -1,0 +1,19 @@
+# 生成时间: {{ '%Y-%m-%d %H:%M:%S' | strftime }}
+# 设备类型: 路由器
+# 品牌: Huawei
+# 配置类型: VRRP虚拟路由冗余
+
+# 进入系统视图
+<{{ inventory_hostname }}> system-view
+
+# 配置VRRP组
+[{{ inventory_hostname }}] interface Vlanif 10
+[{{ inventory_hostname }}-Vlanif10] ip address 192.168.10.2 255.255.255.0
+[{{ inventory_hostname }}-Vlanif10] vrrp vrid {{ vrrp_vrid | default(1) }} virtual-ip {{ vrrp_virtual_ip | default('192.168.10.1') }}
+[{{ inventory_hostname }}-Vlanif10] vrrp vrid {{ vrrp_vrid | default(1) }} priority {{ vrrp_priority | default(100) }}
+[{{ inventory_hostname }}-Vlanif10] vrrp vrid {{ vrrp_vrid | default(1) }} preempt-mode timer delay 5
+[{{ inventory_hostname }}-Vlanif10] quit
+
+# 保存配置
+[{{ inventory_hostname }}] save
+[y/N]: y

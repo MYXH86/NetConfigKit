@@ -1,0 +1,30 @@
+# 生成时间: {{ '%Y-%m-%d %H:%M:%S' | strftime }}
+# 设备类型: 交换机
+# 品牌: H3C
+# 配置类型: 链路聚合
+
+# 进入系统视图
+<{{ inventory_hostname }}> system-view
+
+{% for lag in lag_configs %}
+# 创建聚合组
+[{{ inventory_hostname }}] interface bridge-aggregation {{ lag.lag_id }}
+[{{ inventory_hostname }}-Bridge-Aggregation{{ lag.lag_id }}] description Link Aggregation Group {{ lag.lag_id }}
+[{{ inventory_hostname }}-Bridge-Aggregation{{ lag.lag_id }}] port link-type trunk
+[{{ inventory_hostname }}-Bridge-Aggregation{{ lag.lag_id }}] quit
+
+{% if lag.interfaces %}
+# 配置成员接口加入聚合组
+{% for interface in lag.interfaces %}
+[{{ inventory_hostname }}] interface {{ interface.strip() }}
+[{{ inventory_hostname }}-{{ interface.strip() }}] port link-type trunk
+[{{ inventory_hostname }}-{{ interface.strip() }}] port link-aggregation group {{ lag.lag_id }}
+[{{ inventory_hostname }}-{{ interface.strip() }}] undo shutdown
+[{{ inventory_hostname }}-{{ interface.strip() }}] quit
+{% endfor %}
+{% endif %}
+
+{% endfor %}
+
+# 保存配置
+[{{ inventory_hostname }}] save force

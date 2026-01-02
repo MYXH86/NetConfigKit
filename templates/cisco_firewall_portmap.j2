@@ -1,0 +1,24 @@
+! 生成时间: {{ '%Y-%m-%d %H:%M:%S' | strftime }}
+! 设备类型: 防火墙
+! 品牌: Cisco
+! 配置类型: 端口映射
+
+! 进入配置模式
+configure terminal
+
+! 配置端口映射
+{% if map_internal_ip and map_internal_port and map_external_port %}
+object network DMZ_SERVER
+ host {{ map_internal_ip }}
+
+object service DMZ_SERVICE
+ service tcp destination eq {{ map_external_port }}
+
+access-list OUTSIDE_IN extended permit tcp any host <external_ip> eq {{ map_external_port }}
+
+nat (DMZ,OUTSIDE) static interface service tcp {{ map_internal_port }} {{ map_external_port }}
+{% endif %}
+
+! 保存配置
+end
+write memory

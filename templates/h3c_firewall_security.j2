@@ -1,0 +1,21 @@
+# 生成时间: {{ '%Y-%m-%d %H:%M:%S' | strftime }}
+# 设备类型: 防火墙
+# 品牌: H3C
+# 配置类型: 安全策略
+
+# 进入系统视图
+<{{ inventory_hostname }}> system-view
+
+# 配置安全策略
+{% if policy_name and policy_source_zone and policy_dest_zone %}
+[{{ inventory_hostname }}] security-policy ip
+[{{ inventory_hostname }}-security-policy-ip] rule name {{ policy_name }}
+[{{ inventory_hostname }}-security-policy-ip-rule-{{ policy_name }}] source-zone {{ policy_source_zone }}
+[{{ inventory_hostname }}-security-policy-ip-rule-{{ policy_name }}] destination-zone {{ policy_dest_zone }}
+[{{ inventory_hostname }}-security-policy-ip-rule-{{ policy_name }}] action {{ policy_action }}
+[{{ inventory_hostname }}-security-policy-ip-rule-{{ policy_name }}] quit
+[{{ inventory_hostname }}-security-policy-ip] quit
+{% endif %}
+
+# 保存配置
+[{{ inventory_hostname }}] save force

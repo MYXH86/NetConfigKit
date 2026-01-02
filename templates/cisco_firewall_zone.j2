@@ -1,0 +1,22 @@
+! 生成时间: {{ '%Y-%m-%d %H:%M:%S' | strftime }}
+! 设备类型: 防火墙
+! 品牌: Cisco
+! 配置类型: 区域间策略
+
+! 进入配置模式
+configure terminal
+
+! 配置区域间策略
+{% if policy_source_zone and policy_dest_zone and policy_action %}
+access-list {{ policy_source_zone }}_{{ policy_dest_zone }} extended permit ip any any
+
+policy-map {{ policy_source_zone }}_{{ policy_dest_zone }}
+ class {{ policy_source_zone }}_{{ policy_dest_zone }}
+  inspect
+
+service-policy {{ policy_source_zone }}_{{ policy_dest_zone }} interface {{ policy_dest_zone }}
+{% endif %}
+
+! 保存配置
+end
+write memory

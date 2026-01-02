@@ -1,0 +1,31 @@
+# 生成时间: {{ '%Y-%m-%d %H:%M:%S' | strftime }}
+# 设备类型: 交换机
+# 品牌: Huawei
+# 配置类型: 链路聚合
+
+# 进入系统视图
+<{{ inventory_hostname }}> system-view
+
+{% for lag in lag_configs %}
+# 创建Eth-Trunk接口
+[{{ inventory_hostname }}] interface eth-trunk {{ lag.lag_id }}
+[{{ inventory_hostname }}-Eth-Trunk{{ lag.lag_id }}] description Link Aggregation Group {{ lag.lag_id }}
+[{{ inventory_hostname }}-Eth-Trunk{{ lag.lag_id }}] port link-type trunk
+[{{ inventory_hostname }}-Eth-Trunk{{ lag.lag_id }}] quit
+
+{% if lag.interfaces %}
+# 配置成员接口加入Eth-Trunk
+{% for interface in lag.interfaces %}
+[{{ inventory_hostname }}] interface {{ interface.strip() }}
+[{{ inventory_hostname }}-{{ interface.strip() }}] port link-type trunk
+[{{ inventory_hostname }}-{{ interface.strip() }}] eth-trunk {{ lag.lag_id }}
+[{{ inventory_hostname }}-{{ interface.strip() }}] undo shutdown
+[{{ inventory_hostname }}-{{ interface.strip() }}] quit
+{% endfor %}
+{% endif %}
+
+{% endfor %}
+
+# 保存配置
+[{{ inventory_hostname }}] save
+[y/N]: y

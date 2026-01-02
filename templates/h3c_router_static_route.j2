@@ -1,0 +1,15 @@
+# 生成时间: {{ '%Y-%m-%d %H:%M:%S' | strftime }}
+# 设备类型: 路由器
+# 品牌: H3C
+# 配置类型: 静态路由
+
+# 进入系统视图
+<{{ inventory_hostname }}> system-view
+
+# 配置静态路由
+{% for route in route_configs %}
+[{{ inventory_hostname }}] ip route-static {{ route.dest }} {{ route.mask }} {{ route.next_hop }}
+{% endfor %}
+
+# 保存配置
+[{{ inventory_hostname }}] save force

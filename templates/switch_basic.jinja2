@@ -1,0 +1,5 @@
+# 基本配置
+sysname {{ device_name }}
+interface Vlanif1
+ ip address {{ management_ip }} {{ subnet_mask }}
+ gateway {{ default_gateway }}

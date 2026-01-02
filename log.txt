@@ -1,0 +1,10 @@
+/Users/moyuxuanhua/programming/demo005/main.py:2517: DeprecationWarning: sipPyTypeDict() is deprecated, the extension module should use sipPyTypeDictRef() instead
+  super().__init__()
+/Users/moyuxuanhua/programming/demo005/main.py:1007: DeprecationWarning: sipPyTypeDict() is deprecated, the extension module should use sipPyTypeDictRef() instead
+  super().__init__(parent)
+/Users/moyuxuanhua/programming/demo005/main.py:24: DeprecationWarning: sipPyTypeDict() is deprecated, the extension module should use sipPyTypeDictRef() instead
+  super().__init__(parent)
+/Users/moyuxuanhua/programming/demo005/main.py:181: DeprecationWarning: sipPyTypeDict() is deprecated, the extension module should use sipPyTypeDictRef() instead
+  super().__init__()
+2025-12-28 21:34:05.541 Python[33909:12067226] error messaging the mach port for IMKCFRunLoopWakeUpReliable
+2025-12-28 21:34:10.534 Python[33909:12067226] TSM AdjustCapsLockLEDForKeyTransitionHandling - _ISSetPhysicalKeyboardCapsLockLED Inhibit

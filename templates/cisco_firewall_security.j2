@@ -1,0 +1,22 @@
+! 生成时间: {{ '%Y-%m-%d %H:%M:%S' | strftime }}
+! 设备类型: 防火墙
+! 品牌: Cisco
+! 配置类型: 安全策略
+
+! 进入配置模式
+configure terminal
+
+! 配置安全策略
+{% if policy_name and policy_source_zone and policy_dest_zone %}
+access-list {{ policy_name }} extended permit ip any any
+
+policy-map {{ policy_name }}
+ class {{ policy_name }}
+  inspect
+
+service-policy {{ policy_name }} interface {{ policy_dest_zone }}
+{% endif %}
+
+! 保存配置
+end
+write memory

@@ -1,0 +1,29 @@
+# 生成时间: {{ '%Y-%m-%d %H:%M:%S' | strftime }}
+# 设备类型: 路由器
+# 品牌: Huawei
+# 配置类型: MAC地址绑定与过滤
+
+# 进入系统视图
+<{{ inventory_hostname }}> system-view
+
+{% for binding in mac_bindings %}
+# 配置IP-MAC绑定
+[{{ inventory_hostname }}] arp static {{ binding.ip }} {{ binding.mac }}
+{% endfor %}
+
+# 配置MAC地址过滤
+[{{ inventory_hostname }}] acl 4000
+{% for binding in mac_bindings %}
+[{{ inventory_hostname }}-acl-L2-4000] rule permit source-mac {{ binding.mac }} ffff-ffff-ffff
+{% endfor %}
+[{{ inventory_hostname }}-acl-L2-4000] rule deny source-mac any
+[{{ inventory_hostname }}-acl-L2-4000] quit
+
+# 应用到接口
+[{{ inventory_hostname }}] interface GigabitEthernet0/0/1
+[{{ inventory_hostname }}-GigabitEthernet0/0/1] mac-address filter acl 4000 inbound
+[{{ inventory_hostname }}-GigabitEthernet0/0/1] quit
+
+# 保存配置
+[{{ inventory_hostname }}] save
+[y/N]: y

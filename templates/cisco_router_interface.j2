@@ -1,0 +1,18 @@
+! 生成时间: {{ '%Y-%m-%d %H:%M:%S' | strftime }}
+! 设备类型: 路由器
+! 品牌: Cisco
+! 配置类型: 接口配置
+
+! 进入配置模式
+configure terminal
+
+! 配置接口
+interface {{ interface_name }}
+  description Interface Configuration
+  ip address {{ ip }} {{ mask }}
+  no shutdown
+  exit
+
+! 保存配置
+end
+write memory

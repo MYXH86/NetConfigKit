@@ -1,0 +1,39 @@
+! 生成时间: {{ '%Y-%m-%d %H:%M:%S' | strftime }}
+! 设备类型: 交换机
+! 品牌: Cisco
+! 配置类型: DHCP配置
+
+! 进入配置模式
+configure terminal
+
+! 启用DHCP服务
+service dhcp
+
+{% if dhcp_configs %}
+! 创建DHCP地址池
+{% for dhcp in dhcp_configs %}
+ip dhcp pool {{ dhcp.pool_name }}
+  network {{ dhcp.network }} {{ dhcp.mask }}
+  default-router {{ dhcp.gateway }}
+  {% if dhcp.dns and dhcp.dns.strip() %}
+  dns-server {{ dhcp.dns }}
+  {% else %}
+  dns-server 8.8.8.8 8.8.4.4
+  {% endif %}
+  {% if dhcp.lease %}
+  lease {{ dhcp.lease }}
+  {% else %}
+  lease 7
+  {% endif %}
+  exit
+  
+  {% if dhcp.exclude and dhcp.exclude.strip() %}
+! 排除不分配的地址
+ip dhcp excluded-address {{ dhcp.exclude }}
+  {% endif %}
+{% endfor %}
+{% endif %}
+
+! 保存配置
+end
+write memory

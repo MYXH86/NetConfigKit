@@ -1,0 +1,19 @@
+! 生成时间: {{ '%Y-%m-%d %H:%M:%S' | strftime }}
+! 设备类型: 防火墙
+! 品牌: Ruijie
+! 配置类型: 区域间策略
+
+! 进入配置模式
+Ruijie> enable
+Ruijie# configure terminal
+
+! 配置区域间策略
+{% if zone_source and zone_dest and zone_policy %}
+Ruijie(config)# zone-pair security name {{ zone_source }}-{{ zone_dest }} source {{ zone_source }} destination {{ zone_dest }}
+Ruijie(config-zone-pair-security-{{ zone_source }}-{{ zone_dest }})# packet-filter {{ zone_policy }}
+Ruijie(config-zone-pair-security-{{ zone_source }}-{{ zone_dest }})# exit
+{% endif %}
+
+! 保存配置
+Ruijie(config)# exit
+Ruijie# write memory

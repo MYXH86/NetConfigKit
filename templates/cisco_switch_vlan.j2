@@ -1,0 +1,92 @@
+! 生成时间: {{ '%Y-%m-%d %H:%M:%S' | strftime }}
+! 设备类型: 交换机
+! 品牌: Cisco
+! 配置类型: VLAN配置
+
+! 进入配置模式
+configure terminal
+
+{% if vlans %}
+! 创建VLAN
+{% for vlan in vlans %}
+vlan {{ vlan.vlan_id }}
+  name {{ vlan.vlan_name }}
+  exit
+{% endfor %}
+{% endif %}
+
+{% if interface_configs %}
+! 配置物理接口
+{% for config in interface_configs %}
+interface {{ config.interface.strip() }}
+  switchport mode {{ config.mode.lower() }}
+  {% if config.mode == 'Access' %}
+  {% if config.vlan %}
+  switchport access vlan {{ config.vlan }}
+  {% endif %}
+  {% elif config.mode == 'Trunk' %}
+  switchport trunk encapsulation dot1q
+  switchport trunk allowed vlan all
+  {% elif config.mode == 'Hybrid' %}
+  switchport trunk encapsulation dot1q
+  switchport trunk allowed vlan all
+  {% endif %}
+  no shutdown
+  exit
+{% endfor %}
+{% endif %}
+
+{% if vlan_interfaces %}
+! 配置VLAN接口（SVI）
+{% for config in vlan_interfaces %}
+interface {{ config.interface.strip() }}
+  ip address {{ config.ip }} {{ config.mask }}
+  no shutdown
+  exit
+{% endfor %}
+{% endif %}
+
+{% if dhcp_configs %}
+! 启用全局DHCP
+service dhcp
+
+! 创建DHCP池
+{% for dhcp in dhcp_configs %}
+ip dhcp pool {{ dhcp.pool_name }}
+  network {{ dhcp.network }} {{ dhcp.mask }}
+  default-router {{ dhcp.gateway }}
+  {% if dhcp.dns_servers %}
+  dns-server {{ dhcp.dns_servers }}
+  {% endif %}
+  lease {{ dhcp.lease_days }} 0 0
+  exit
+{% endfor %}
+
+! 静态IP预留配置
+{% if static_ip_reservations %}
+{% for reservation in static_ip_reservations %}
+{% if reservation.start_ip == reservation.end_ip %}
+! 单一IP预留
+ip dhcp host {{ reservation.mac_address }} {{ reservation.start_ip }}
+{% else %}
+! IP段预留 - Cisco设备不直接支持IP段预留，需逐个配置
+{% set start_parts = reservation.start_ip.split('.') %}
+{% set end_parts = reservation.end_ip.split('.') %}
+{% if start_parts | length == 4 and end_parts | length == 4 %}
+{% set start = start_parts | map('int') | list %}
+{% set end = end_parts | map('int') | list %}
+{% if start[0] == end[0] and start[1] == end[1] and start[2] == end[2] %}
+{% for i in range(start[3], end[3] + 1) %}
+{% set ip = "{0}.{1}.{2}.{3}".format(start[0], start[1], start[2], i) %}
+ip dhcp host {{ reservation.mac_address }} {{ ip }}
+{% endfor %}
+{% endif %}
+{% endif %}
+{% endif %}
+{% endfor %}
+{% endif %}
+{% endif %}
+
+! 保存配置
+end
+write memory

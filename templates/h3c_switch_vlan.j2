@@ -1,0 +1,95 @@
+# 生成时间: {{ '%Y-%m-%d %H:%M:%S' | strftime }}
+# 设备类型: 交换机
+# 品牌: H3C
+# 配置类型: VLAN配置
+
+# 进入系统视图
+<{{ inventory_hostname }}> system-view
+
+{% if vlans %}
+# 创建VLAN
+{% for vlan in vlans %}
+[{{ inventory_hostname }}] vlan {{ vlan.vlan_id }}
+[{{ inventory_hostname }}-vlan{{ vlan.vlan_id }}] name {{ vlan.vlan_name }}
+[{{ inventory_hostname }}-vlan{{ vlan.vlan_id }}] quit
+{% endfor %}
+{% endif %}
+
+{% if interface_configs %}
+# 配置物理接口
+{% for config in interface_configs %}
+[{{ inventory_hostname }}] interface {{ config.interface.strip() }}
+[{{ inventory_hostname }}-{{ config.interface.strip() }}] port link-type {% if config.mode == 'Access' %}access{% elif config.mode == 'Trunk' %}trunk{% elif config.mode == 'Hybrid' %}hybrid{% endif %}
+{% if config.mode == 'Access' %}
+{% if config.vlan %}
+[{{ inventory_hostname }}-{{ config.interface.strip() }}] port access vlan {{ config.vlan }}
+{% endif %}
+{% elif config.mode == 'Trunk' %}
+[{{ inventory_hostname }}-{{ config.interface.strip() }}] port trunk permit vlan all
+{% elif config.mode == 'Hybrid' %}
+[{{ inventory_hostname }}-{{ config.interface.strip() }}] port hybrid vlan all tagged
+{% endif %}
+[{{ inventory_hostname }}-{{ config.interface.strip() }}] undo shutdown
+[{{ inventory_hostname }}-{{ config.interface.strip() }}] quit
+{% endfor %}
+{% endif %}
+
+{% if vlan_interfaces %}
+# 配置VLAN接口
+{% for config in vlan_interfaces %}
+[{{ inventory_hostname }}] interface {{ config.interface.strip() }}
+[{{ inventory_hostname }}-{{ config.interface.strip() }}] ip address {{ config.ip }} {{ config.mask }}
+[{{ inventory_hostname }}-{{ config.interface.strip() }}] dhcp select global
+[{{ inventory_hostname }}-{{ config.interface.strip() }}] undo shutdown
+[{{ inventory_hostname }}-{{ config.interface.strip() }}] quit
+{% endfor %}
+{% endif %}
+
+{% if dhcp_configs %}
+# 启用全局DHCP
+[{{ inventory_hostname }}] dhcp enable
+
+# 创建DHCP池
+{% for dhcp in dhcp_configs %}
+[{{ inventory_hostname }}] dhcp server ip-pool {{ dhcp.pool_name }}
+[{{ inventory_hostname }}-dhcp-pool-{{ dhcp.pool_name }}] network {{ dhcp.network }} mask {{ dhcp.mask }}
+[{{ inventory_hostname }}-dhcp-pool-{{ dhcp.pool_name }}] gateway-list {{ dhcp.gateway }}
+{% if dhcp.dns_servers %}
+[{{ inventory_hostname }}-dhcp-pool-{{ dhcp.pool_name }}] dns-list {{ dhcp.dns_servers }}
+{% endif %}
+[{{ inventory_hostname }}-dhcp-pool-{{ dhcp.pool_name }}] lease day {{ dhcp.lease_days }}
+{% endfor %}
+
+# 静态IP预留配置
+{% if static_ip_reservations %}
+{% for reservation in static_ip_reservations %}
+[{{ inventory_hostname }}] dhcp server ip-pool {{ reservation.pool_name }}
+{% if reservation.start_ip == reservation.end_ip %}
+# 单一IP预留
+[{{ inventory_hostname }}-dhcp-pool-{{ reservation.pool_name }}] static-bind ip-address {{ reservation.start_ip }} mac-address {{ reservation.mac_address }}
+{% else %}
+# IP段预留 - H3C设备不直接支持IP段预留，需逐个配置
+{% set start_parts = reservation.start_ip.split('.') %}
+{% set end_parts = reservation.end_ip.split('.') %}
+{% if start_parts | length == 4 and end_parts | length == 4 %}
+{% set start = start_parts | map('int') | list %}
+{% set end = end_parts | map('int') | list %}
+{% if start[0] == end[0] and start[1] == end[1] and start[2] == end[2] %}
+{% for i in range(start[3], end[3] + 1) %}
+{% set ip = "{0}.{1}.{2}.{3}".format(start[0], start[1], start[2], i) %}
+[{{ inventory_hostname }}-dhcp-pool-{{ reservation.pool_name }}] static-bind ip-address {{ ip }} mac-address {{ reservation.mac_address }}
+{% endfor %}
+{% endif %}
+{% endif %}
+{% endif %}
+{% endfor %}
+{% endif %}
+
+# 退出所有DHCP池配置
+{% for dhcp in dhcp_configs %}
+[{{ inventory_hostname }}-dhcp-pool-{{ dhcp.pool_name }}] quit
+{% endfor %}
+{% endif %}
+
+# 保存配置
+[{{ inventory_hostname }}] save force

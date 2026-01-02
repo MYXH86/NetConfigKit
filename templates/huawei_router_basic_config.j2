@@ -1,0 +1,21 @@
+# 生成时间: {{ '%Y-%m-%d %H:%M:%S' | strftime }}
+# 设备类型: 路由器
+# 品牌: Huawei
+# 配置类型: 基础设备命名与初始化
+
+# 进入系统视图
+<{{ inventory_hostname }}> system-view
+
+# 配置设备名称
+[{{ inventory_hostname }}] sysname {{ device_name | default('Router-Core') }}
+
+# 配置控制台密码
+[{{ device_name | default('Router-Core') }}] user-interface con 0
+[{{ device_name | default('Router-Core') }}-ui-con0] authentication-mode password
+[{{ device_name | default('Router-Core') }}-ui-con0] set authentication password cipher {{ console_password | default('Huawei@123') }}
+[{{ device_name | default('Router-Core') }}-ui-con0] idle-timeout 10 0
+[{{ device_name | default('Router-Core') }}-ui-con0] quit
+
+# 保存配置
+[{{ device_name | default('Router-Core') }}] save
+[y/N]: y

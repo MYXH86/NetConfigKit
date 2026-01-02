@@ -1,0 +1,22 @@
+# 生成时间: {{ '%Y-%m-%d %H:%M:%S' | strftime }}
+# 设备类型: 交换机
+# 品牌: Huawei
+# 配置类型: 生成树协议配置
+
+# 进入系统视图
+<{{ inventory_hostname }}> system-view
+
+{% if stp_enable %}
+# 启用生成树协议
+[{{ inventory_hostname }}] stp enable
+
+# 设置生成树模式为 {{ stp_mode }}
+[{{ inventory_hostname }}] stp mode {{ stp_mode | lower }}
+{% else %}
+# 禁用生成树协议
+[{{ inventory_hostname }}] stp disable
+{% endif %}
+
+# 保存配置
+[{{ inventory_hostname }}] save
+[y/N]: y

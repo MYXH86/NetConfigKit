@@ -1,0 +1,17 @@
+! 生成时间: {{ '%Y-%m-%d %H:%M:%S' | strftime }}
+! 设备类型: 路由器
+! 品牌: Ruijie
+! 配置类型: 静态路由
+
+! 进入配置模式
+Ruijie> enable
+Ruijie# configure terminal
+
+! 配置静态路由
+{% for route in route_configs %}
+ip route {{ route.dest }} {{ route.mask }} {{ route.next_hop }}
+{% endfor %}
+
+! 保存配置
+Ruijie(config)# exit
+Ruijie# write memory

@@ -1,0 +1,61 @@
+! 生成时间: {{ '%Y-%m-%d %H:%M:%S' | strftime }}
+! 设备类型: 交换机
+! 品牌: Cisco
+! 配置类型: ACL配置
+
+! 进入配置模式
+configure terminal
+
+{% if global_enable %}
+! 全局启用ACL
+{% endif %}
+
+! ACL类型: {{ acl_type }}
+! ACL编号: {{ acl_id }}
+{% if acl_name %}
+! ACL名称: {{ acl_name }}
+{% endif %}
+
+{% for acl in acl_configs %}
+{% if acl.protocol == 'IP' or acl.protocol == 'ip' %}
+access-list {{ acl_id }} {{ acl.action }} {{ acl.src_ip }} 0.0.0.0 {{ acl.dst_ip }} 0.0.0.0
+{% elif acl.protocol in ['TCP', 'tcp', 'UDP', 'udp'] %}
+{% if acl.src_port and acl.dst_port %}
+access-list {{ acl_id }} {{ acl.action }} {{ acl.protocol | lower }} {{ acl.src_ip }} 0.0.0.0 eq {{ acl.src_port }} {{ acl.dst_ip }} 0.0.0.0 eq {{ acl.dst_port }}
+{% elif acl.src_port %}
+access-list {{ acl_id }} {{ acl.action }} {{ acl.protocol | lower }} {{ acl.src_ip }} 0.0.0.0 eq {{ acl.src_port }} {{ acl.dst_ip }} 0.0.0.0
+{% elif acl.dst_port %}
+access-list {{ acl_id }} {{ acl.action }} {{ acl.protocol | lower }} {{ acl.src_ip }} 0.0.0.0 {{ acl.dst_ip }} 0.0.0.0 eq {{ acl.dst_port }}
+{% else %}
+access-list {{ acl_id }} {{ acl.action }} {{ acl.protocol | lower }} {{ acl.src_ip }} 0.0.0.0 {{ acl.dst_ip }} 0.0.0.0
+{% endif %}
+{% else %}
+access-list {{ acl_id }} {{ acl.action }} {{ acl.src_ip }} 0.0.0.0 {{ acl.dst_ip }} 0.0.0.0
+{% endif %}
+{% endfor %}
+
+{% if binding_target_type and binding_target_value %}
+! 绑定ACL到目标
+{% if binding_target_type == 'interface' %}
+interface {{ binding_target_value }}
+  {% if direction == '入方向（inbound）' %}
+  ip access-group {{ acl_id }} in
+  {% elif direction == '出方向（outbound）' %}
+  ip access-group {{ acl_id }} out
+  {% endif %}
+  no shutdown
+{% elif binding_target_type == 'vlan' %}
+! 应用ACL到VLAN需要先创建VLAN接口
+interface Vlan{{ binding_target_value }}
+  {% if direction == '入方向（inbound）' %}
+  ip access-group {{ acl_id }} in
+  {% elif direction == '出方向（outbound）' %}
+  ip access-group {{ acl_id }} out
+  {% endif %}
+  no shutdown
+{% endif %}
+{% endif %}
+
+! 保存配置
+end
+write memory
