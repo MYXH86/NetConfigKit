@@ -1,0 +1,3 @@
+([('NetConfigKit',
+   '/Users/moyuxuanhua/programming/NetConfigKit/dist/NetConfigKit',
+   'EXECUTABLE')],)

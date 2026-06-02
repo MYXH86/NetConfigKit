@@ -4,19 +4,19 @@
 # 配置类型: 安全策略
 
 # 进入系统视图
-<{{ inventory_hostname }}> system-view
+system-view
 
 # 配置安全策略
 {% if policy_name and policy_source_zone and policy_dest_zone %}
-[{{ inventory_hostname }}] security-policy ip
-[{{ inventory_hostname }}-security-policy-ip] rule name {{ policy_name }}
-[{{ inventory_hostname }}-security-policy-ip-rule-{{ policy_name }}] source-zone {{ policy_source_zone }}
-[{{ inventory_hostname }}-security-policy-ip-rule-{{ policy_name }}] destination-zone {{ policy_dest_zone }}
-[{{ inventory_hostname }}-security-policy-ip-rule-{{ policy_name }}] action {{ policy_action }}
-[{{ inventory_hostname }}-security-policy-ip-rule-{{ policy_name }}] quit
-[{{ inventory_hostname }}-security-policy-ip] quit
+security-policy ip
+rule name {{ policy_name }}
+source-zone {{ policy_source_zone }}
+destination-zone {{ policy_dest_zone }}
+action {{ policy_action }}
+quit
+quit
 {% endif %}
 
 # 保存配置
-[{{ inventory_hostname }}] save
+save
 [y/N]: y

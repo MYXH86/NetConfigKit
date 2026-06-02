@@ -4,14 +4,14 @@
 # 配置类型: 端口映射
 
 # 进入系统视图
-<{{ inventory_hostname }}> system-view
+system-view
 
 # 配置端口映射
 {% if map_internal_ip and map_internal_port and map_external_port %}
-[{{ inventory_hostname }}] nat server protocol tcp global current-interface {{ map_external_port }} inside {{ map_internal_ip }} {{ map_internal_port }}
-[{{ inventory_hostname }}] zone name untrust security-level 5
-[{{ inventory_hostname }}] zone name trust security-level 100
+nat server protocol tcp global current-interface {{ map_external_port }} inside {{ map_internal_ip }} {{ map_internal_port }}
+zone name untrust security-level 5
+zone name trust security-level 100
 {% endif %}
 
 # 保存配置
-[{{ inventory_hostname }}] save force
+save force

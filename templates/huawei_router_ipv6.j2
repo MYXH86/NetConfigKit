@@ -4,32 +4,32 @@
 # 配置类型: IPv6基础配置
 
 # 进入系统视图
-<{{ inventory_hostname }}> system-view
+system-view
 
 # 启用IPv6转发
-[{{ inventory_hostname }}] ipv6
+ipv6
 
 # 配置接口IPv6地址
-[{{ inventory_hostname }}] interface {{ ipv6_interface_name | default('GigabitEthernet0/0/1') }}
-[{{ inventory_hostname }}-{{ ipv6_interface_name | default('GigabitEthernet0/0/1') }}] ipv6 enable
-[{{ inventory_hostname }}-{{ ipv6_interface_name | default('GigabitEthernet0/0/1') }}] ipv6 address {{ ipv6_address | default('2001:db8:1::1/64') }}
-[{{ inventory_hostname }}-{{ ipv6_interface_name | default('GigabitEthernet0/0/1') }}] quit
+interface {{ ipv6_interface_name | default('GigabitEthernet0/0/1') }}
+ipv6 enable
+ipv6 address {{ ipv6_address | default('2001:db8:1::1/64') }}
+quit
 
 {% if ipv6_dhcp_enabled %}
 # 配置IPv6 DHCP
-[{{ inventory_hostname }}] dhcp enable
-[{{ inventory_hostname }}] ipv6 pool ipv6-pool
-[{{ inventory_hostname }}-ipv6-pool-ipv6-pool] address prefix 2001:db8:3::/64
-[{{ inventory_hostname }}-ipv6-pool-ipv6-pool] dns-server 2001:4860:4860::8888
-[{{ inventory_hostname }}-ipv6-pool-ipv6-pool] quit
+dhcp enable
+ipv6 pool ipv6-pool
+address prefix 2001:db8:3::/64
+dns-server 2001:4860:4860::8888
+quit
 
-[{{ inventory_hostname }}] interface {{ ipv6_interface_name | default('GigabitEthernet0/0/2') }}
-[{{ inventory_hostname }}-{{ ipv6_interface_name | default('GigabitEthernet0/0/2') }}] ipv6 enable
-[{{ inventory_hostname }}-{{ ipv6_interface_name | default('GigabitEthernet0/0/2') }}] ipv6 address auto link-local
-[{{ inventory_hostname }}-{{ ipv6_interface_name | default('GigabitEthernet0/0/2') }}] ipv6 dhcp server ipv6-pool
-[{{ inventory_hostname }}-{{ ipv6_interface_name | default('GigabitEthernet0/0/2') }}] quit
+interface {{ ipv6_interface_name | default('GigabitEthernet0/0/2') }}
+ipv6 enable
+ipv6 address auto link-local
+ipv6 dhcp server ipv6-pool
+quit
 {% endif %}
 
 # 保存配置
-[{{ inventory_hostname }}] save
+save
 [y/N]: y

@@ -1,0 +1,48 @@
+# 博为交换机管理配置
+# 生成时间: {{ now()|strftime("%Y-%m-%d %H:%M:%S") }}
+
+# 进入全局配置模式
+configure terminal
+
+# 配置设备名称
+hostname {{ hostname }}
+
+# 配置管理VLAN
+vlan 1
+  exit
+
+interface vlan 1
+  ip address {{ management_ip }} {{ management_mask }}
+  no shutdown
+  exit
+
+# 配置默认网关
+ip default-gateway {{ default_gateway }}
+
+# 配置SSH
+ip ssh server enable
+
+# 配置用户认证
+username {{ username }} privilege 15 password {{ password }}
+
+# 配置控制台密码
+line console 0
+  password {{ console_password }}
+  login
+  exit
+
+# 配置VTY线路
+line vty 0 4
+  transport input ssh telnet
+  password {{ vty_password }}
+  login local
+  exit
+
+# 配置日志
+logging buffered {{ logging_level }}
+
+# 返回特权模式
+exit
+
+# 保存配置
+write memory

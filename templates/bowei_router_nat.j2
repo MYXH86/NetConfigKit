@@ -1,0 +1,43 @@
+# 博为路由器NAT配置
+# 生成时间: {{ now()|strftime("%Y-%m-%d %H:%M:%S") }}
+
+# 进入全局配置模式
+configure terminal
+
+# 配置NAT内部和外部接口
+{% if nat_interfaces %}
+{% for interface in nat_interfaces %}
+interface {{ interface.name }}
+  {% if interface.type == "inside" %}
+ip nat inside
+  {% elif interface.type == "outside" %}
+ip nat outside
+  {% endif %}
+  exit
+{% endfor %}
+{% endif %}
+
+# 配置NAT转换
+{% if nat_rules %}
+{% for rule in nat_rules %}
+{% if rule.type == "static" %}
+ip nat inside source static {{ rule.local_ip }} {{ rule.global_ip }}
+{% elif rule.type == "dynamic" %}
+ip nat pool {{ rule.pool_name }} {{ rule.start_ip }} {{ rule.end_ip }} netmask {{ rule.netmask }}
+ip nat inside source list {{ rule.access_list }} pool {{ rule.pool_name }}
+{% endif %}
+{% endfor %}
+{% endif %}
+
+# 配置访问控制列表
+{% if access_lists %}
+{% for acl in access_lists %}
+access-list {{ acl.id }} permit {{ acl.protocol }} {{ acl.source }} {{ acl.source_mask }} {{ acl.destination }} {{ acl.destination_mask }}
+{% endfor %}
+{% endif %}
+
+# 返回特权模式
+exit
+
+# 保存配置
+write memory

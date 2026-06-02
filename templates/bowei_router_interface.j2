@@ -1,0 +1,29 @@
+# 博为路由器接口配置
+# 生成时间: {{ now()|strftime("%Y-%m-%d %H:%M:%S") }}
+
+# 进入全局配置模式
+configure terminal
+
+# 配置接口IP地址
+{% if interfaces %}
+{% for interface in interfaces %}
+interface {{ interface.name }}
+  ip address {{ interface.ip }} {{ interface.mask }}
+  {% if interface.description %}
+  description {{ interface.description }}
+  {% endif %}
+  no shutdown
+  exit
+{% endfor %}
+{% endif %}
+
+# 配置默认路由
+{% if default_route %}
+ip route 0.0.0.0 0.0.0.0 {{ default_route }}
+{% endif %}
+
+# 返回特权模式
+exit
+
+# 保存配置
+write memory

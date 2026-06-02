@@ -1175,11 +1175,15 @@ class DeviceConfigWidget(QWidget):
         if self.device_type == "switch":
             self.config_tabs.addTab(self.create_vlan_form(), "基本配置")
         elif self.device_type == "router":
-            # 参考交换机布局，合并相似功能，按配置顺序排列
             self.config_tabs.addTab(self.create_basic_interface_vlan_form(), "基础和接口配置")
             self.config_tabs.addTab(self.create_route_dhcp_form(), "路由和DHCP配置")
             self.config_tabs.addTab(self.create_security_nat_form(), "安全和NAT配置")
             self.config_tabs.addTab(self.create_management_form(), "管理配置")
+            self.config_tabs.addTab(self.create_advanced_router_form(), "高级配置")
+            self.config_tabs.addTab(self.create_ipsec_vpn_form(), "IPSec VPN")
+            self.config_tabs.addTab(self.create_vrrp_form(), "VRRP备份")
+            self.config_tabs.addTab(self.create_mac_binding_form(), "MAC绑定")
+            self.config_tabs.addTab(self.create_security_login_form(), "安全登录")
         elif self.device_type == "firewall":
             self.config_tabs.addTab(self.create_security_policy_form(), "安全策略")
             self.config_tabs.addTab(self.create_zone_policy_form(), "区域间策略")
@@ -3802,7 +3806,12 @@ class DeviceConfigWidget(QWidget):
             # 路由器配置标签页映射
             "基础和接口配置": "interface",
             "路由和DHCP配置": "static_route",
-            "安全和NAT配置": "nat"
+            "安全和NAT配置": "nat",
+            "高级配置": "interface",
+            "IPSec VPN": "ipsec_vpn",
+            "VRRP备份": "vrrp",
+            "MAC绑定": "mac_binding",
+            "安全登录": "security_login"
         }
         
         # 处理交换机开局配置（合并所有13个功能模块）

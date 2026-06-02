@@ -1,0 +1,35 @@
+# 博为防火墙路由配置
+# 生成时间: {{ now()|strftime("%Y-%m-%d %H:%M:%S") }}
+
+# 进入全局配置模式
+configure terminal
+
+# 配置静态路由
+{% if static_routes %}
+{% for route in static_routes %}
+ip route {{ route.network }} {{ route.mask }} {{ route.next_hop }} {% if route.distance %}{{ route.distance }}{% endif %}
+{% endfor %}
+{% endif %}
+
+# 配置默认路由
+{% if default_route %}
+ip route 0.0.0.0 0.0.0.0 {{ default_route }}
+{% endif %}
+
+# 配置OSPF
+{% if ospf_config %}
+router ospf {{ ospf_config.process_id }}
+  router-id {{ ospf_config.router_id }}
+  {% if ospf_config.areas %}
+  {% for area in ospf_config.areas %}
+  network {{ area.network }} {{ area.mask }} area {{ area.id }}
+  {% endfor %}
+  {% endif %}
+  exit
+{% endif %}
+
+# 返回特权模式
+exit
+
+# 保存配置
+write memory

@@ -1,0 +1,36 @@
+# 博为交换机VLAN配置
+# 生成时间: {{ now()|strftime("%Y-%m-%d %H:%M:%S") }}
+
+# 进入全局配置模式
+configure terminal
+
+# 创建VLAN
+{% if vlans %}
+{% for vlan in vlans %}
+vlan {{ vlan.id }}
+  name {{ vlan.name }}
+  exit
+{% endfor %}
+{% endif %}
+
+# 配置接口模式和VLAN
+{% if interfaces %}
+{% for interface in interfaces %}
+interface {{ interface.name }}
+  {% if interface.mode == "access" %}
+  switchport mode access
+  switchport access vlan {{ interface.vlan }}
+  {% elif interface.mode == "trunk" %}
+  switchport mode trunk
+  switchport trunk allowed vlan {{ interface.vlan }}
+  {% endif %}
+  no shutdown
+  exit
+{% endfor %}
+{% endif %}
+
+# 返回特权模式
+exit
+
+# 保存配置
+write memory

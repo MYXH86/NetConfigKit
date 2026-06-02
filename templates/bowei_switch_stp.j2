@@ -1,0 +1,36 @@
+# 博为交换机STP配置
+# 生成时间: {{ now()|strftime("%Y-%m-%d %H:%M:%S") }}
+
+# 进入全局配置模式
+configure terminal
+
+# 启用STP
+spanning-tree
+
+# 配置STP模式
+spanning-tree mode {{ stp_mode }}
+
+# 配置根桥
+{% if stp_root %}spanning-tree root primary{% endif %}
+
+# 配置STP优先级
+{% if stp_priority %}spanning-tree priority {{ stp_priority }}{% endif %}
+
+# 配置端口STP
+{% if stp_interfaces %}
+{% for interface in stp_interfaces %}
+interface {{ interface.name }}
+  {% if interface.stp_enabled %}
+  spanning-tree portfast
+  {% else %}
+  spanning-tree portfast disable
+  {% endif %}
+  exit
+{% endfor %}
+{% endif %}
+
+# 返回特权模式
+exit
+
+# 保存配置
+write memory

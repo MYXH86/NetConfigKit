@@ -4,10 +4,10 @@
 # 配置类型: 基础设备命名与初始化
 
 # 进入系统视图
-<{{ inventory_hostname }}> system-view
+system-view
 
 # 配置设备名称
-[{{ inventory_hostname }}] sysname {{ device_name | default('Router-Core') }}
+sysname {{ device_name | default('Router-Core') }}
 
 # 配置控制台密码
 [{{ device_name | default('Router-Core') }}] user-interface con 0

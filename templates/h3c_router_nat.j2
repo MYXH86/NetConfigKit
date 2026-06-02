@@ -1,0 +1,46 @@
+# 生成时间: {{ '%Y-%m-%d %H:%M:%S' | strftime }}
+# 设备类型: Router
+# 品牌: H3C
+# 配置类型: NAT配置
+
+# 进入系统视图
+system-view
+
+# 配置ACL，用于匹配需要NAT转换的流量
+{% if access_lists %}
+{% for acl in access_lists %}
+acl number {{ acl.id }}
+ rule {{ loop.index }} permit {{ acl.protocol }} source {{ acl.source }} {{ acl.source_mask }} destination {{ acl.destination }} {{ acl.destination_mask }}
+quit
+{% endfor %}
+{% endif %}
+
+# 配置NAT地址池
+{% if nat_pools %}
+{% for pool in nat_pools %}
+nat address-group {{ pool.id }} {{ pool.start_ip }} {{ pool.end_ip }}
+{% endfor %}
+{% endif %}
+
+# 配置NAT内部和外部接口
+{% if nat_interfaces %}
+{% for interface in nat_interfaces %}
+interface {{ interface.name }}
+ {% if interface.type == "inside" %}
+ nat outbound {{ interface.acl_id }} address-group {{ interface.pool_id }}
+ {% elif interface.type == "outside" %}
+ nat server protocol tcp global {{ interface.global_ip }} inside {{ interface.local_ip }}
+ {% endif %}
+quit
+{% endfor %}
+{% endif %}
+
+# 配置静态NAT
+{% if static_nats %}
+{% for nat in static_nats %}
+nat static global {{ nat.global_ip }} inside {{ nat.local_ip }}
+{% endfor %}
+{% endif %}
+
+# 保存配置
+save force

@@ -1,0 +1,37 @@
+# 博为交换机DHCP配置
+# 生成时间: {{ now()|strftime("%Y-%m-%d %H:%M:%S") }}
+
+# 进入全局配置模式
+configure terminal
+
+# 启用DHCP服务
+service dhcp
+
+# 创建DHCP地址池
+{% if dhcp_pools %}
+{% for pool in dhcp_pools %}
+ip dhcp pool {{ pool.name }}
+  network {{ pool.network }} {{ pool.mask }}
+  default-router {{ pool.gateway }}
+  {% if pool.dns %}
+domain-name {{ pool.dns }}
+  {% endif %}
+  {% if pool.lease %}
+lease {{ pool.lease }}
+  {% endif %}
+  exit
+{% endfor %}
+{% endif %}
+
+# 配置DHCP排除地址
+{% if dhcp_exclusions %}
+{% for exclusion in dhcp_exclusions %}
+ip dhcp excluded-address {{ exclusion }}
+{% endfor %}
+{% endif %}
+
+# 返回特权模式
+exit
+
+# 保存配置
+write memory

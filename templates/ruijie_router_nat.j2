@@ -1,0 +1,50 @@
+# 生成时间: {{ '%Y-%m-%d %H:%M:%S' | strftime }}
+# 设备类型: Router
+# 品牌: Ruijie
+# 配置类型: NAT配置
+
+# 进入全局配置模式
+configure terminal
+
+# 配置ACL，用于匹配需要NAT转换的流量
+{% if access_lists %}
+{% for acl in access_lists %}
+ip access-list standard {{ acl.id }}
+ permit {{ acl.source }} {{ acl.source_mask }}
+exit
+{% endfor %}
+{% endif %}
+
+# 配置NAT地址池
+{% if nat_pools %}
+{% for pool in nat_pools %}
+ip nat pool {{ pool.pool_name }} {{ pool.start_ip }} {{ pool.end_ip }} netmask {{ pool.netmask }}
+{% endfor %}
+{% endif %}
+
+# 配置NAT内部和外部接口
+{% if nat_interfaces %}
+{% for interface in nat_interfaces %}
+interface {{ interface.name }}
+ {% if interface.type == "inside" %}
+ ip nat inside
+ {% elif interface.type == "outside" %}
+ ip nat outside
+ {% endif %}
+exit
+{% endfor %}
+{% endif %}
+
+# 配置NAT转换规则
+{% if nat_rules %}
+{% for rule in nat_rules %}
+{% if rule.type == "static" %}
+ip nat inside source static {{ rule.local_ip }} {{ rule.global_ip }}
+{% elif rule.type == "dynamic" %}
+ip nat inside source list {{ rule.access_list }} pool {{ rule.pool_name }} overload
+{% endif %}
+{% endfor %}
+{% endif %}
+
+# 保存配置
+write

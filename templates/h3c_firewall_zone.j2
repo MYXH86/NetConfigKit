@@ -4,14 +4,14 @@
 # 配置类型: 区域间策略
 
 # 进入系统视图
-<{{ inventory_hostname }}> system-view
+system-view
 
 # 配置区域间策略
 {% if zone_source and zone_dest and zone_policy %}
-[{{ inventory_hostname }}] zone-pair security name {{ zone_source }}-{{ zone_dest }} source {{ zone_source }} destination {{ zone_dest }}
-[{{ inventory_hostname }}-zone-pair-security-{{ zone_source }}-{{ zone_dest }}] packet-filter {{ zone_policy }}
-[{{ inventory_hostname }}-zone-pair-security-{{ zone_source }}-{{ zone_dest }}] quit
+zone-pair security name {{ zone_source }}-{{ zone_dest }} source {{ zone_source }} destination {{ zone_dest }}
+packet-filter {{ zone_policy }}
+quit
 {% endif %}
 
 # 保存配置
-[{{ inventory_hostname }}] save force
+save force

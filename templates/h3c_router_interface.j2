@@ -1,17 +1,32 @@
 # 生成时间: {{ '%Y-%m-%d %H:%M:%S' | strftime }}
-# 设备类型: 路由器
+# 设备类型: Router
 # 品牌: H3C
-# 配置类型: 接口配置
+# 配置类型: Interface配置
 
 # 进入系统视图
-<{{ inventory_hostname }}> system-view
+system-view
 
-# 配置接口
-[{{ inventory_hostname }}] interface {{ interface_name }}
-[{{ inventory_hostname }}-{{ interface_name }}] description Interface Configuration
-[{{ inventory_hostname }}-{{ interface_name }}] ip address {{ ip }} {{ mask }}
-[{{ inventory_hostname }}-{{ interface_name }}] undo shutdown
-[{{ inventory_hostname }}-{{ interface_name }}] quit
+# 配置接口IP地址
+{% if interfaces %}
+{% for interface in interfaces %}
+interface {{ interface.name }}
+ ip address {{ interface.ip }} {{ interface.mask }}
+ {% if interface.description %}
+ description {{ interface.description }}
+ {% endif %}
+ {% if interface.enabled %}
+ undo shutdown
+ {% else %}
+ shutdown
+ {% endif %}
+quit
+{% endfor %}
+{% endif %}
+
+# 配置默认路由
+{% if default_route %}
+ip route-static 0.0.0.0 0.0.0.0 {{ default_route }}
+{% endif %}
 
 # 保存配置
-[{{ inventory_hostname }}] save force
+save force

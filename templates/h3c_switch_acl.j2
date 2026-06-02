@@ -4,7 +4,7 @@
 # 配置类型: ACL配置
 
 # 进入系统视图
-<{{ inventory_hostname }}> system-view
+system-view
 
 {% if global_enable %}
 # 全局启用ACL
@@ -17,41 +17,41 @@
 {% endif %}
 
 # 创建ACL
-[{{ inventory_hostname }}] acl {{ acl_id }}
+acl {{ acl_id }}
 
 {% for acl in acl_configs %}
 {% if acl.protocol == 'IP' or acl.protocol == 'ip' %}
-[{{ inventory_hostname }}-acl-{{ acl_id }}] rule {{ acl.action }} source {{ acl.src_ip }} 0.0.0.0 destination {{ acl.dst_ip }} 0.0.0.0
+rule {{ acl.action }} source {{ acl.src_ip }} 0.0.0.0 destination {{ acl.dst_ip }} 0.0.0.0
 {% elif acl.protocol in ['TCP', 'tcp', 'UDP', 'udp'] %}
 {% if acl.src_port and acl.dst_port %}
-[{{ inventory_hostname }}-acl-{{ acl_id }}] rule {{ acl.action }} protocol {{ acl.protocol | lower }} source {{ acl.src_ip }} 0.0.0.0 source-port eq {{ acl.src_port }} destination {{ acl.dst_ip }} 0.0.0.0 destination-port eq {{ acl.dst_port }}
+rule {{ acl.action }} protocol {{ acl.protocol | lower }} source {{ acl.src_ip }} 0.0.0.0 source-port eq {{ acl.src_port }} destination {{ acl.dst_ip }} 0.0.0.0 destination-port eq {{ acl.dst_port }}
 {% elif acl.src_port %}
-[{{ inventory_hostname }}-acl-{{ acl_id }}] rule {{ acl.action }} protocol {{ acl.protocol | lower }} source {{ acl.src_ip }} 0.0.0.0 source-port eq {{ acl.src_port }} destination {{ acl.dst_ip }} 0.0.0.0
+rule {{ acl.action }} protocol {{ acl.protocol | lower }} source {{ acl.src_ip }} 0.0.0.0 source-port eq {{ acl.src_port }} destination {{ acl.dst_ip }} 0.0.0.0
 {% elif acl.dst_port %}
-[{{ inventory_hostname }}-acl-{{ acl_id }}] rule {{ acl.action }} protocol {{ acl.protocol | lower }} source {{ acl.src_ip }} 0.0.0.0 destination {{ acl.dst_ip }} 0.0.0.0 destination-port eq {{ acl.dst_port }}
+rule {{ acl.action }} protocol {{ acl.protocol | lower }} source {{ acl.src_ip }} 0.0.0.0 destination {{ acl.dst_ip }} 0.0.0.0 destination-port eq {{ acl.dst_port }}
 {% else %}
-[{{ inventory_hostname }}-acl-{{ acl_id }}] rule {{ acl.action }} protocol {{ acl.protocol | lower }} source {{ acl.src_ip }} 0.0.0.0 destination {{ acl.dst_ip }} 0.0.0.0
+rule {{ acl.action }} protocol {{ acl.protocol | lower }} source {{ acl.src_ip }} 0.0.0.0 destination {{ acl.dst_ip }} 0.0.0.0
 {% endif %}
 {% else %}
-[{{ inventory_hostname }}-acl-{{ acl_id }}] rule {{ acl.action }} source {{ acl.src_ip }} 0.0.0.0 destination {{ acl.dst_ip }} 0.0.0.0
+rule {{ acl.action }} source {{ acl.src_ip }} 0.0.0.0 destination {{ acl.dst_ip }} 0.0.0.0
 {% endif %}
 {% endfor %}
 
-[{{ inventory_hostname }}-acl-{{ acl_id }}] quit
+quit
 
 {% if binding_target_type and binding_target_value %}
 # 绑定ACL到目标
 {% if binding_target_type == 'interface' %}
-[{{ inventory_hostname }}] interface {{ binding_target_value }}
-[{{ inventory_hostname }}-{{ binding_target_value }}] {% if direction == '入方向（inbound）' %}packet-filter inbound ip-group {{ acl_id }}{% elif direction == '出方向（outbound）' %}packet-filter outbound ip-group {{ acl_id }}{% endif %}
-[{{ inventory_hostname }}-{{ binding_target_value }}] undo shutdown
+interface {{ binding_target_value }}
+{% if direction == '入方向（inbound）' %}packet-filter inbound ip-group {{ acl_id }}{% elif direction == '出方向（outbound）' %}packet-filter outbound ip-group {{ acl_id }}{% endif %}
+undo shutdown
 {% elif binding_target_type == 'vlan' %}
 # 应用ACL到VLAN需要先创建VLAN接口
-[{{ inventory_hostname }}] interface Vlan-interface{{ binding_target_value }}
-[{{ inventory_hostname }}-Vlan-interface{{ binding_target_value }}] {% if direction == '入方向（inbound）' %}packet-filter inbound ip-group {{ acl_id }}{% elif direction == '出方向（outbound）' %}packet-filter outbound ip-group {{ acl_id }}{% endif %}
-[{{ inventory_hostname }}-Vlan-interface{{ binding_target_value }}] undo shutdown
+interface Vlan-interface{{ binding_target_value }}
+{% if direction == '入方向（inbound）' %}packet-filter inbound ip-group {{ acl_id }}{% elif direction == '出方向（outbound）' %}packet-filter outbound ip-group {{ acl_id }}{% endif %}
+undo shutdown
 {% endif %}
 {% endif %}
 
 # 保存配置
-[{{ inventory_hostname }}] save force
+save force

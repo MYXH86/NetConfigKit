@@ -1,17 +1,27 @@
-! 生成时间: {{ '%Y-%m-%d %H:%M:%S' | strftime }}
-! 设备类型: 路由器
-! 品牌: Ruijie
-! 配置类型: OSPF动态路由
+# 生成时间: {{ '%Y-%m-%d %H:%M:%S' | strftime }}
+# 设备类型: Router
+# 品牌: Ruijie
+# 配置类型: OSPF动态路由
 
-! 进入配置模式
-Ruijie> enable
-Ruijie# configure terminal
+# 进入全局配置模式
+configure terminal
 
-! 配置OSPF进程
+# 配置OSPF进程
 router ospf {{ process_id }}
-  network {{ network }} {{ wildcard }} area {{ area }}
-  exit
+{% if router_id %}
+ router-id {{ router_id }}
+{% endif %}
+{% if networks %}
+{% for network in networks %}
+ network {{ network.network }} {{ network.wildcard }} area {{ network.area }}
+{% endfor %}
+{% endif %}
+{% if passive_interfaces %}
+{% for interface in passive_interfaces %}
+ passive-interface {{ interface }}
+{% endfor %}
+{% endif %}
+exit
 
-! 保存配置
-Ruijie(config)# exit
-Ruijie# write memory
+# 保存配置
+write

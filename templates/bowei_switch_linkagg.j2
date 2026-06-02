@@ -1,0 +1,35 @@
+# 博为交换机链路聚合配置
+# 生成时间: {{ now()|strftime("%Y-%m-%d %H:%M:%S") }}
+
+# 进入全局配置模式
+configure terminal
+
+# 创建链路聚合组
+{% if link_aggregations %}
+{% for lag in link_aggregations %}
+interface port-channel {{ lag.id }}
+  description {{ lag.description }}
+  switchport mode {{ lag.mode }}
+  {% if lag.mode == "access" %}
+  switchport access vlan {{ lag.vlan }}
+  {% elif lag.mode == "trunk" %}
+  switchport trunk allowed vlan {{ lag.vlan }}
+  {% endif %}
+  no shutdown
+  exit
+
+# 将物理接口添加到聚合组
+{% for interface in lag.interfaces %}
+interface {{ interface }}
+  channel-group {{ lag.id }} mode {{ lag.lacp_mode }}
+  no shutdown
+  exit
+{% endfor %}
+{% endfor %}
+{% endif %}
+
+# 返回特权模式
+exit
+
+# 保存配置
+write memory

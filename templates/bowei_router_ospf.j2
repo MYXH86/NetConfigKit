@@ -1,0 +1,36 @@
+# 博为路由器OSPF配置
+# 生成时间: {{ now()|strftime("%Y-%m-%d %H:%M:%S") }}
+
+# 进入全局配置模式
+configure terminal
+
+# 启用OSPF
+router ospf {{ ospf_process_id }}
+  router-id {{ router_id }}
+
+# 配置OSPF区域
+{% if ospf_areas %}
+{% for area in ospf_areas %}
+  network {{ area.network }} {{ area.mask }} area {{ area.id }}
+{% endfor %}
+{% endif %}
+
+# 配置OSPF接口
+{% if ospf_interfaces %}
+{% for interface in ospf_interfaces %}
+  interface {{ interface.name }}
+    ip ospf {{ ospf_process_id }} area {{ interface.area }}
+    {% if interface.cost %}
+    ip ospf cost {{ interface.cost }}
+    {% endif %}
+    exit
+{% endfor %}
+{% endif %}
+
+  exit
+
+# 返回特权模式
+exit
+
+# 保存配置
+write memory

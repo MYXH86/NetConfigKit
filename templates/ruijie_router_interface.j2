@@ -1,0 +1,32 @@
+# 生成时间: {{ '%Y-%m-%d %H:%M:%S' | strftime }}
+# 设备类型: Router
+# 品牌: Ruijie
+# 配置类型: Interface配置
+
+# 进入全局配置模式
+configure terminal
+
+# 配置接口IP地址
+{% if interfaces %}
+{% for interface in interfaces %}
+interface {{ interface.name }}
+  ip address {{ interface.ip }} {{ interface.mask }}
+  {% if interface.description %}
+  description {{ interface.description }}
+  {% endif %}
+  {% if interface.enabled %}
+  no shutdown
+  {% else %}
+  shutdown
+  {% endif %}
+exit
+{% endfor %}
+{% endif %}
+
+# 配置默认路由
+{% if default_route %}
+ip route 0.0.0.0 0.0.0.0 {{ default_route }}
+{% endif %}
+
+# 保存配置
+write

@@ -1,0 +1,26 @@
+# 博为防火墙端口映射配置
+# 生成时间: {{ now()|strftime("%Y-%m-%d %H:%M:%S") }}
+
+# 进入全局配置模式
+configure terminal
+
+# 配置端口映射规则
+{% if port_mappings %}
+{% for mapping in port_mappings %}
+port-forward {{ mapping.id }}
+  name {{ mapping.name }}
+  protocol {{ mapping.protocol }}
+  external-ip {{ mapping.external_ip }}
+  external-port {{ mapping.external_port }}
+  internal-ip {{ mapping.internal_ip }}
+  internal-port {{ mapping.internal_port }}
+  enable
+  exit
+{% endfor %}
+{% endif %}
+
+# 返回特权模式
+exit
+
+# 保存配置
+write memory

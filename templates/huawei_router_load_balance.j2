@@ -4,27 +4,27 @@
 # 配置类型: 多WAN负载均衡
 
 # 进入系统视图
-<{{ inventory_hostname }}> system-view
+system-view
 
 # 配置多WAN口默认路由
-[{{ inventory_hostname }}] ip route-static 0.0.0.0 0.0.0.0 GigabitEthernet0/0/1 202.100.1.1 preference 60
-[{{ inventory_hostname }}] ip route-static 0.0.0.0 0.0.0.0 GigabitEthernet0/0/2 114.114.114.1 preference 60
+ip route-static 0.0.0.0 0.0.0.0 GigabitEthernet0/0/1 202.100.1.1 preference 60
+ip route-static 0.0.0.0 0.0.0.0 GigabitEthernet0/0/2 114.114.114.1 preference 60
 
 # 配置基于源IP的负载均衡
-[{{ inventory_hostname }}] acl 2000
-[{{ inventory_hostname }}-acl-basic-2000] rule permit source 192.168.0.0 0.0.255.255
-[{{ inventory_hostname }}-acl-basic-2000] quit
+acl 2000
+rule permit source 192.168.0.0 0.0.255.255
+quit
 
-[{{ inventory_hostname }}] policy-based-route {{ lb_algorithm | default('pbr1') }} permit node 10
-[{{ inventory_hostname }}-policy-based-route-{{ lb_algorithm | default('pbr1') }}-10] if-match acl 2000
-[{{ inventory_hostname }}-policy-based-route-{{ lb_algorithm | default('pbr1') }}-10] apply load-balance ip-address next-hop 202.100.1.1 114.114.114.1
-[{{ inventory_hostname }}-policy-based-route-{{ lb_algorithm | default('pbr1') }}-10] quit
+policy-based-route {{ lb_algorithm | default('pbr1') }} permit node 10
+if-match acl 2000
+apply load-balance ip-address next-hop 202.100.1.1 114.114.114.1
+quit
 
 # 应用到接口
-[{{ inventory_hostname }}] interface GigabitEthernet0/0/0
-[{{ inventory_hostname }}-GigabitEthernet0/0/0] ip policy-based-route {{ lb_algorithm | default('pbr1') }}
-[{{ inventory_hostname }}-GigabitEthernet0/0/0] quit
+interface GigabitEthernet0/0/0
+ip policy-based-route {{ lb_algorithm | default('pbr1') }}
+quit
 
 # 保存配置
-[{{ inventory_hostname }}] save
+save
 [y/N]: y

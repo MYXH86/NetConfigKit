@@ -4,31 +4,31 @@
 # 配置类型: DHCP配置
 
 # 进入系统视图
-<{{ inventory_hostname }}> system-view
+system-view
 
 # 启用DHCP服务
-[{{ inventory_hostname }}] dhcp enable
+dhcp enable
 
 {% if dhcp_configs %}
 # 创建DHCP地址池
 {% for dhcp in dhcp_configs %}
-[{{ inventory_hostname }}] ip pool {{ dhcp.pool_name }}
-[{{ inventory_hostname }}-ip-pool-{{ dhcp.pool_name }}] network {{ dhcp.network }} mask {{ dhcp.mask }}
-[{{ inventory_hostname }}-ip-pool-{{ dhcp.pool_name }}] gateway-list {{ dhcp.gateway }}
+ip pool {{ dhcp.pool_name }}
+network {{ dhcp.network }} mask {{ dhcp.mask }}
+gateway-list {{ dhcp.gateway }}
 {% if dhcp.dns and dhcp.dns.strip() %}
-[{{ inventory_hostname }}-ip-pool-{{ dhcp.pool_name }}] dns-list {{ dhcp.dns }}
+dns-list {{ dhcp.dns }}
 {% else %}
-[{{ inventory_hostname }}-ip-pool-{{ dhcp.pool_name }}] dns-list 8.8.8.8 8.8.4.4
+dns-list 8.8.8.8 8.8.4.4
 {% endif %}
 {% if dhcp.lease %}
-[{{ inventory_hostname }}-ip-pool-{{ dhcp.pool_name }}] lease day {{ dhcp.lease }} hour 0 minute 0
+lease day {{ dhcp.lease }} hour 0 minute 0
 {% else %}
-[{{ inventory_hostname }}-ip-pool-{{ dhcp.pool_name }}] lease day 7 hour 0 minute 0
+lease day 7 hour 0 minute 0
 {% endif %}
 {% if dhcp.exclude and dhcp.exclude.strip() %}
-[{{ inventory_hostname }}-ip-pool-{{ dhcp.pool_name }}] excluded-ip-address {{ dhcp.exclude }}
+excluded-ip-address {{ dhcp.exclude }}
 {% endif %}
-[{{ inventory_hostname }}-ip-pool-{{ dhcp.pool_name }}] quit
+quit
 {% endfor %}
 {% endif %}
 
@@ -38,5 +38,5 @@
 # [{{ inventory_hostname }}-Vlanif1] dhcp select global
 
 # 保存配置
-[{{ inventory_hostname }}] save
+save
 [y/N]: y

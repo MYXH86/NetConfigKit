@@ -1,0 +1,41 @@
+# 博为防火墙区域策略配置
+# 生成时间: {{ now()|strftime("%Y-%m-%d %H:%M:%S") }}
+
+# 进入全局配置模式
+configure terminal
+
+# 配置安全区域
+{% if zones %}
+{% for zone in zones %}
+zone {{ zone.name }}
+  description {{ zone.description }}
+  {% if zone.interfaces %}
+  {% for interface in zone.interfaces %}
+  interface {{ interface }}
+  {% endfor %}
+  {% endif %}
+  exit
+{% endfor %}
+{% endif %}
+
+# 配置区域间策略
+{% if zone_policies %}
+{% for policy in zone_policies %}
+zone-policy {{ policy.id }}
+  name {{ policy.name }}
+  source-zone {{ policy.source_zone }}
+  destination-zone {{ policy.destination_zone }}
+  action {{ policy.action }}
+  {% if policy.service %}
+service {{ policy.service }}
+  {% endif %}
+  enable
+  exit
+{% endfor %}
+{% endif %}
+
+# 返回特权模式
+exit
+
+# 保存配置
+write memory

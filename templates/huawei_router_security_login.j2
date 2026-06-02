@@ -4,31 +4,31 @@
 # 配置类型: 安全登录管控
 
 # 进入系统视图
-<{{ inventory_hostname }}> system-view
+system-view
 
 # 配置SSH服务
-[{{ inventory_hostname }}] stelnet server enable
-[{{ inventory_hostname }}] ssh user admin authentication-type password
-[{{ inventory_hostname }}] ssh user admin service-type stelnet
-[{{ inventory_hostname }}] ssh user admin privilege level 15
+stelnet server enable
+ssh user admin authentication-type password
+ssh user admin service-type stelnet
+ssh user admin privilege level 15
 
 # 配置本地用户
-[{{ inventory_hostname }}] local-user admin password cipher Huawei@123
-[{{ inventory_hostname }}] local-user admin service-type ssh
-[{{ inventory_hostname }}] local-user admin privilege level 15
+local-user admin password cipher Huawei@123
+local-user admin service-type ssh
+local-user admin privilege level 15
 
 # 配置VTY接口
-[{{ inventory_hostname }}] user-interface vty 0 4
+user-interface vty 0 4
 {% if ssh_enabled %}
-[{{ inventory_hostname }}-ui-vty0-4] authentication-mode aaa
-[{{ inventory_hostname }}-ui-vty0-4] protocol inbound ssh
+authentication-mode aaa
+protocol inbound ssh
 {% endif %}
 {% if not telnet_enabled %}
-[{{ inventory_hostname }}-ui-vty0-4] protocol inbound ssh
+protocol inbound ssh
 {% endif %}
-[{{ inventory_hostname }}-ui-vty0-4] idle-timeout 15 0
-[{{ inventory_hostname }}-ui-vty0-4] quit
+idle-timeout 15 0
+quit
 
 # 保存配置
-[{{ inventory_hostname }}] save
+save
 [y/N]: y

@@ -4,14 +4,14 @@
 # 配置类型: QoS配置
 
 # 进入系统视图
-<{{ inventory_hostname }}> system-view
+system-view
 
 # 配置接口流量限速
-[{{ inventory_hostname }}] interface {{ interface_name | default('GigabitEthernet0/0/1') }}
-[{{ inventory_hostname }}-{{ interface_name | default('GigabitEthernet0/0/1') }}] qos lr inbound cir {{ lr_cir | default(10240) }} cbs {{ lr_cbs | default(153600) }}
-[{{ inventory_hostname }}-{{ interface_name | default('GigabitEthernet0/0/1') }}] qos lr outbound cir {{ lr_cir | default(10240) }} cbs {{ lr_cbs | default(153600) }}
-[{{ inventory_hostname }}-{{ interface_name | default('GigabitEthernet0/0/1') }}] quit
+interface {{ interface_name | default('GigabitEthernet0/0/1') }}
+qos lr inbound cir {{ lr_cir | default(10240) }} cbs {{ lr_cbs | default(153600) }}
+qos lr outbound cir {{ lr_cir | default(10240) }} cbs {{ lr_cbs | default(153600) }}
+quit
 
 # 保存配置
-[{{ inventory_hostname }}] save
+save
 [y/N]: y

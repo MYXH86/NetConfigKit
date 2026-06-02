@@ -4,18 +4,18 @@
 # 配置类型: 生成树协议配置
 
 # 进入系统视图
-<{{ inventory_hostname }}> system-view
+system-view
 
 {% if stp_enable %}
 # 启用生成树协议
-[{{ inventory_hostname }}] stp global enable
+stp global enable
 
 # 设置生成树模式为 {{ stp_mode }}
-[{{ inventory_hostname }}] stp mode {{ stp_mode | lower }}
+stp mode {{ stp_mode | lower }}
 {% else %}
 # 禁用生成树协议
-[{{ inventory_hostname }}] stp global disable
+stp global disable
 {% endif %}
 
 # 保存配置
-[{{ inventory_hostname }}] save force
+save force
